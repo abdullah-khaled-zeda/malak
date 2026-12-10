@@ -123,6 +123,7 @@
   .lines p + p{margin-top:16px}
   .section-title{font-size:.82rem;letter-spacing:.08em;color:var(--muted);margin:0 0 16px;font-weight:600}
   .count{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+  .count.three{grid-template-columns:repeat(3,1fr)}
   .count .cell{
     background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;
     padding:14px 4px 10px;
@@ -247,6 +248,16 @@
     </div>
     <div class="count-done" id="bdone" hidden>النهارده يوم ميلادك. كل سنة وإنتي طيبة يا مالك.</div>
     <p class="small-line">كل سنة وإنتي طيبة، وعقبال سنين كتير.</p>
+  </section>
+
+  <section class="card">
+    <p class="section-title">من يوم ما اتقابلنا</p>
+    <div class="count three">
+      <div class="cell"><span class="num" id="md">0</span><span class="lab">يوم</span></div>
+      <div class="cell"><span class="num" id="mh">00</span><span class="lab">ساعة</span></div>
+      <div class="cell"><span class="num" id="mm">00</span><span class="lab">دقيقة</span></div>
+    </div>
+    <p class="small-line">ومن يومها وإحنا مع بعض.</p>
   </section>
 
   <section class="card">
@@ -473,6 +484,23 @@ function hashPass(s){
       return t;
     }
   });
+
+  /* ---------- since we first met ---------- */
+  (function(){
+    var start = cairoTime(2026, 6, 10);
+    var dEl2 = document.getElementById('md'),
+        hEl2 = document.getElementById('mh'),
+        mEl2 = document.getElementById('mm');
+    function tick(){
+      var diff = Math.max(0, Date.now() - start);
+      var sec = Math.floor(diff / 1000);
+      dEl2.textContent = String(Math.floor(sec / 86400));
+      hEl2.textContent = pad(Math.floor((sec % 86400) / 3600));
+      mEl2.textContent = pad(Math.floor((sec % 3600) / 60));
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
 
   /* ---------- open my heart ---------- */
   var btn = document.getElementById('openBtn');
