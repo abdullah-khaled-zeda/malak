@@ -165,6 +165,7 @@
   }
   .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .player .song{font-size:.8rem;color:var(--muted);margin:10px 2px 0}
+  .small-line{margin:14px 0 0;font-size:.85rem;color:var(--muted);text-align:center}
   footer{text-align:center;margin-top:34px;color:var(--muted);font-size:.82rem;line-height:1.9}
   footer .name{color:var(--rose)}
   @media (prefers-reduced-motion: reduce){
@@ -211,6 +212,7 @@
     <p>منجايتي، مش عارف السنة الجديدة مخبّية إيه، بس عارف إن أحلى حاجة فيها إنك تكوني موجودة.</p>
     <p>نفسي تكون سنة هادية يا ملوكتي، قلبك فيها مرتاح، وحاجاتك اللي بتتمنيها تتحقق واحدة واحدة.</p>
     <p>وأنا عايز أكون جنبك فيها، في الحلو وفي اللي مش حلو.</p>
+    <p>وفيه يوم في السنة بحبه أكتر من التاني، ١٤ سبتمبر، يوم ميلادك.</p>
   </section>
 
   <section class="card">
@@ -233,6 +235,18 @@
       <p>كل سنة وإنتي طيبة يا ام عشق، وكل سنة وإنتي معايا.</p>
       <div class="sign">عبدالله</div>
     </div>
+  </section>
+
+  <section class="card">
+    <p class="section-title">باقي على يوم ميلادك</p>
+    <div class="count" id="bcount">
+      <div class="cell"><span class="num" id="bd">00</span><span class="lab">يوم</span></div>
+      <div class="cell"><span class="num" id="bh">00</span><span class="lab">ساعة</span></div>
+      <div class="cell"><span class="num" id="bm">00</span><span class="lab">دقيقة</span></div>
+      <div class="cell"><span class="num" id="bs">00</span><span class="lab">ثانية</span></div>
+    </div>
+    <div class="count-done" id="bdone" hidden>النهارده يوم ميلادك. كل سنة وإنتي طيبة يا مالك.</div>
+    <p class="small-line">كل سنة وإنتي طيبة، وعقبال سنين كتير.</p>
   </section>
 
   <section class="card">
@@ -388,32 +402,77 @@ function hashPass(s){
     }
   });
 
-  /* ---------- countdown to New Year 2027, Cairo ---------- */
-  var target = new Date('2027-01-01T00:00:00+02:00').getTime();
-  var dEl = document.getElementById('d'), hEl = document.getElementById('h'),
-      mEl = document.getElementById('m'), sEl = document.getElementById('s'),
-      doneEl = document.getElementById('done'), countEl = document.getElementById('count');
+  /* ---------- Cairo time helpers ---------- */
+  var cairoFmt = new Intl.DateTimeFormat('en-US', {timeZone:'Africa/Cairo', hour12:false, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+  function cairoOffset(date){
+    var p = {};
+    cairoFmt.formatToParts(date).forEach(function(part){ p[part.type] = part.value; });
+    var asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second);
+    return asUTC - date.getTime();
+  }
+
+  function cairoTime(y, monthIndex, day){
+    var t = Date.UTC(y, monthIndex, day, 0, 0, 0);
+    var off = cairoOffset(new Date(t));
+    off = cairoOffset(new Date(t - off));
+    return t - off;
+  }
+
+  function cairoYear(){
+    return +new Intl.DateTimeFormat('en-US', {timeZone:'Africa/Cairo', year:'numeric'}).format(new Date());
+  }
 
   function pad(n){
-    var s = String(n);
-    return s.length < 2 ? '0' + s : s;
+    var str = String(n);
+    return str.length < 2 ? '0' + str : str;
   }
 
-  function tick(){
-    var diff = target - Date.now();
-    if (diff <= 0){
-      countEl.hidden = true;
-      doneEl.hidden = false;
-      return;
+  /* ---------- countdowns ---------- */
+  function runCountdown(cfg){
+    var wrapEl = document.getElementById(cfg.wrap);
+    var doneEl = document.getElementById(cfg.done);
+    var cells = {
+      d: document.getElementById(cfg.d),
+      h: document.getElementById(cfg.h),
+      m: document.getElementById(cfg.m),
+      s: document.getElementById(cfg.s)
+    };
+    var target = cfg.target();
+
+    function tick(){
+      var diff = target - Date.now();
+      if (diff <= 0){
+        wrapEl.hidden = true;
+        doneEl.hidden = false;
+        return;
+      }
+      var sec = Math.floor(diff / 1000);
+      cells.d.textContent = pad(Math.floor(sec / 86400));
+      cells.h.textContent = pad(Math.floor((sec % 86400) / 3600));
+      cells.m.textContent = pad(Math.floor((sec % 3600) / 60));
+      cells.s.textContent = pad(sec % 60);
     }
-    var sec = Math.floor(diff / 1000);
-    dEl.textContent = pad(Math.floor(sec / 86400));
-    hEl.textContent = pad(Math.floor((sec % 86400) / 3600));
-    mEl.textContent = pad(Math.floor((sec % 3600) / 60));
-    sEl.textContent = pad(sec % 60);
+    tick();
+    setInterval(tick, 1000);
   }
-  tick();
-  setInterval(tick, 1000);
+
+  runCountdown({
+    wrap: 'count', done: 'done',
+    d: 'd', h: 'h', m: 'm', s: 's',
+    target: function(){ return cairoTime(2027, 0, 1); }
+  });
+
+  runCountdown({
+    wrap: 'bcount', done: 'bdone',
+    d: 'bd', h: 'bh', m: 'bm', s: 'bs',
+    target: function(){
+      var y = cairoYear();
+      var t = cairoTime(y, 8, 14);
+      if (t <= Date.now()) t = cairoTime(y + 1, 8, 14);
+      return t;
+    }
+  });
 
   /* ---------- open my heart ---------- */
   var btn = document.getElementById('openBtn');
