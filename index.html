@@ -210,16 +210,16 @@
     <p>يا لولو، السنة اللي فاتت عدّت بسرعة، وفي وسط كل حاجة كنتي أحلى حتة فيها.</p>
     <p>منجايتي، مش عارف السنة الجديدة مخبّية إيه، بس عارف إن أحلى حاجة فيها إنك تكوني موجودة.</p>
     <p>نفسي تكون سنة هادية يا ملوكتي، قلبك فيها مرتاح، وحاجاتك اللي بتتمنيها تتحقق واحدة واحدة.</p>
-    <p>وأنا ناوي أكون جنبك فيها، في الحلو وفي اللي مش حلو.</p>
+    <p>وأنا عايز أكون جنبك فيها، في الحلو وفي اللي مش حلو.</p>
   </section>
 
   <section class="card">
     <p class="section-title">باقي على السنة الجديدة</p>
     <div class="count" id="count">
-      <div class="cell"><span class="num" id="d">٠٠</span><span class="lab">يوم</span></div>
-      <div class="cell"><span class="num" id="h">٠٠</span><span class="lab">ساعة</span></div>
-      <div class="cell"><span class="num" id="m">٠٠</span><span class="lab">دقيقة</span></div>
-      <div class="cell"><span class="num" id="s">٠٠</span><span class="lab">ثانية</span></div>
+      <div class="cell"><span class="num" id="d">00</span><span class="lab">يوم</span></div>
+      <div class="cell"><span class="num" id="h">00</span><span class="lab">ساعة</span></div>
+      <div class="cell"><span class="num" id="m">00</span><span class="lab">دقيقة</span></div>
+      <div class="cell"><span class="num" id="s">00</span><span class="lab">ثانية</span></div>
     </div>
     <div class="count-done" id="done" hidden>السنة الجديدة جات. كل سنة وإنتي طيبة يا مالك.</div>
 
@@ -242,7 +242,7 @@
     </button>
     <div class="player" id="player">
       <div class="frame" id="frameBox"></div>
-      <p class="song">تملي معاك · عمرو دياب</p>
+      <p class="song">تملي معاك · عمرو دياب · الفيديو الرسمي</p>
     </div>
   </section>
 
@@ -394,11 +394,9 @@ function hashPass(s){
       mEl = document.getElementById('m'), sEl = document.getElementById('s'),
       doneEl = document.getElementById('done'), countEl = document.getElementById('count');
 
-  function ar(n){
+  function pad(n){
     var s = String(n);
-    if (s.length < 2) s = '0' + s;
-    var map = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-    return s.replace(/[0-9]/g, function(ch){ return map[+ch]; });
+    return s.length < 2 ? '0' + s : s;
   }
 
   function tick(){
@@ -409,10 +407,10 @@ function hashPass(s){
       return;
     }
     var sec = Math.floor(diff / 1000);
-    dEl.textContent = ar(Math.floor(sec / 86400));
-    hEl.textContent = ar(Math.floor((sec % 86400) / 3600));
-    mEl.textContent = ar(Math.floor((sec % 3600) / 60));
-    sEl.textContent = ar(sec % 60);
+    dEl.textContent = pad(Math.floor(sec / 86400));
+    hEl.textContent = pad(Math.floor((sec % 86400) / 3600));
+    mEl.textContent = pad(Math.floor((sec % 3600) / 60));
+    sEl.textContent = pad(sec % 60);
   }
   tick();
   setInterval(tick, 1000);
@@ -443,7 +441,7 @@ function hashPass(s){
     playing = !playing;
     if (playing){
       var f = document.createElement('iframe');
-      f.src = 'https://www.youtube.com/embed/' + VIDEO_ID + '?autoplay=1&rel=0&playsinline=1';
+      f.src = 'https://www.youtube.com/embed/' + VIDEO_ID + '?autoplay=1&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3';
       f.title = 'تملي معاك · عمرو دياب';
       f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';
       f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
