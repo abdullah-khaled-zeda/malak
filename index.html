@@ -54,6 +54,13 @@
   .loading span{display:inline-block;animation:dots 1.4s ease-in-out infinite}
   @keyframes dots{0%,100%{opacity:.35}50%{opacity:1}}
 </style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#2A1526">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 </head>
 <body>
 <main class="wrap">
@@ -134,5 +141,7 @@ form.addEventListener('submit', function(ev){
 
 if (tok()) openPage();
 </script>
+
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.error("Service worker registration failed",error)));}</script>
 </body>
 </html>
